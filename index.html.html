@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الملف الشخصي - 𝙲𝙰𝚁𝙻𝙾𝚂</title>
+    <style>
+        body { 
+            background-color: #0a0a0a; 
+            color: white; 
+            margin: 0; 
+            display: flex; 
+            height: 100vh; 
+            font-family: sans-serif; 
+            overflow: hidden; 
+        }
+
+        /* --- الشات --- */
+        .side-chat { 
+            width: 320px; 
+            background: #111; 
+            border-left: 2px solid #333; 
+            display: flex; 
+            flex-direction: column; 
+            z-index: 50;
+            position: relative;
+        }
+        .chat-title { padding: 15px; background: #5865F2; text-align: center; font-weight: bold; border-bottom: 2px solid #444; }
+        .chat-area { flex: 1; padding: 10px; overflow-y: auto; background: #0d0d0d; }
+        
+        /* رسالة المستخدم العادي */
+        .msg-unit { 
+            background: #222; padding: 10px; border-radius: 8px; margin-bottom: 8px; 
+            border: 1px solid #333; font-size: 14px; position: relative;
+        }
+
+        /* رسالة المالك (أنت فقط) */
+        .owner-msg { 
+            background: #1a1a1a; 
+            border: 1px solid #ffd700; 
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+        .owner-tag { color: #ffd700; font-weight: bold; text-transform: uppercase; font-size: 11px; margin-left: 5px; border: 1px solid #ffd700; padding: 1px 4px; border-radius: 3px; }
+
+        .btn-del { 
+            background: #ff4747; color: white; border: none; padding: 2px 6px; 
+            border-radius: 3px; cursor: pointer; float: left; font-size: 10px; 
+        }
+
+        .input-box { padding: 10px; background: #181818; display: flex; gap: 5px; border-top: 1px solid #333; }
+        .input-box input { flex: 1; padding: 10px; background: #000; color: white; border: 1px solid #444; border-radius: 5px; outline: none; }
+        .input-box button { background: #5865F2; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        /* --- البروفايل --- */
+        .main-profile { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; z-index: 10; }
+        .user-card { 
+            background: #161616; padding: 45px; border-radius: 25px; 
+            border: 1px solid #5865F2; text-align: center; width: 350px;
+            box-shadow: 0 0 25px rgba(88,101,242,0.2);
+        }
+        .user-image { width: 150px; height: 150px; border-radius: 50%; border: 4px solid white; object-fit: cover; margin-bottom: 20px; }
+        .user-status { color: #d1d1d1; margin-top: 10px; font-size: 1.1em; }
+
+        /* زر الإعدادات */
+        .btn-settings { 
+            position: absolute; top: 25px; left: 25px; font-size: 30px; 
+            cursor: pointer; color: #5865F2; z-index: 100; padding: 5px;
+        }
+
+        #modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; 
+        }
+        .modal-content { background: #222; padding: 35px; border-radius: 20px; text-align: center; border: 2px solid #5865F2; width: 300px; }
+        .btn-choose { background: #5865F2; color: white; padding: 12px 20px; border-radius: 8px; cursor: pointer; display: block; margin: 20px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="btn-settings" onclick="showSettings()">⚙️</div>
+
+    <div id="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color:#5865F2; margin-top:0;">إعدادات المالك</h2>
+            <p>تغيير الصورة الشخصية</p>
+            <label class="btn-choose">
+                📁 فتح ملفات الجهاز
+                <input type="file" id="filePicker" hidden onchange="applyNewPhoto(this)">
+            </label>
+            <button onclick="hideSettings()" style="background:none; color:gray; border:none; cursor:pointer;">إلغاء</button>
+        </div>
+    </div>
+
+ <div class="side-chat">
+        <div class="chat-title">🌐 Admin Manager Chat</div>
+        <div id="chatDisplay" class="chat-area">
+            <div class="msg-unit"><b>نظام:</b> تم إصلاح مشكلة عدم الاستجابة. جرب الضغط الآن.</div>
+        </div>
+        <div class="input-box">
+            <input type="text" id="msgInput" placeholder="اكتب هنا...">
+            <button type="button" onclick="execSend()">إرسال</button>
+        </div>
+    </div>
+
+
+    <div class="side-chat">
+        <div class="chat-title">🛡️ OWNER CONTROL PANEL</div>
+        <div id="chatDisplay" class="chat-area">
+            <div class="msg-unit"><b>نظام:</b> تم تفعيل صلاحيات المالك لـ <b>𝙲𝙰𝚁𝙻𝙾𝚂</b>.</div>
+        </div>
+        <div class="input-box">
+            <input type="text" id="msgInput" placeholder="اكتب رسالة بصلاحية المالك...">
+            <button type="button" onclick="execSend()">إرسال</button>
+        </div>
+    </div>
+
+    <div class="main-profile">
+        <div class="user-card">
+            <img src="https://via.placeholder.com/150" id="displayPic" class="user-image">
+            <h1 style="color:#5865F2; margin:0;">𝙲𝙰𝚁𝙻𝙾𝚂 -𝟹𝟺</h1>
+            <div class="user-status"><b><i>𝘽𝙚𝙜𝙞𝙣𝙣𝙚𝙧 -34 💖</i></b></div>
+        </div>
+    </div>
+
+    <script>
+        function showSettings() { document.getElementById('modal-overlay').style.display = 'flex'; }
+        function hideSettings() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+        function execSend() {
+            var input = document.getElementById('msgInput');
+            var area = document.getElementById('chatDisplay');
+            if(input.value.trim() !== "") {
+                var div = document.createElement('div');
+                // إضافة كلاس المالك "owner-msg" لتمييز رسائلك
+                div.className = 'msg-unit owner-msg'; 
+                div.innerHTML = '<span class="owner-tag">OWNER</span> <b style="color:#ffd700">𝙲𝙰𝚁𝙻𝙾𝚂:</b> ' + input.value + 
+                                ' <button class="btn-del" onclick="this.parentElement.remove()">حذف 🗑️</button>';
+                area.appendChild(div);
+                area.scrollTop = area.scrollHeight;
+                input.value = "";
+            }
+        }
+
+        function applyNewPhoto(source) {
+            if (source.files && source.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('displayPic').src = e.target.result;
+                    hideSettings();
+                };
+                reader.readAsDataURL(source.files[0]);
+            }
+        }
+
+        document.getElementById('msgInput').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') execSend();
+        });
+    </script>
+</body>
+</html>
